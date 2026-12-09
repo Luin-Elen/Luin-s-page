@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI游戏玩家初次制作 · Luin Elen</title>
+  <link rel="stylesheet" href="ai-player.css">
+</head>
+<body>
+
+  <a class="back-link" href="index.html#portfolio">← 返回主页</a>
+
+  <!-- ============ 头图 ============ -->
+  <header class="hero">
+    <div class="hero-text">
+      <span class="hero-kicker">作品集 · 第一次做 AI 玩家</span>
+      <h1 class="hero-title">AI游戏玩家初次制作</h1>
+      <p class="hero-sub">从「引流子法」到主意识 / 潜意识双层结构——我把八天里提出的思路、议定的框架、跑出来的数字，如实记在这里。</p>
+      <div class="hero-meta">
+        <span>2026.12.02 — 12.10</span>
+        <span>8 天</span>
+        <span>441 轮对话</span>
+        <span>1 位 AI 合作者</span>
+      </div>
+    </div>
+    <figure class="hero-figure">
+      <img src="assets/ai-player/me.png" alt="我的 Q 版形象" loading="lazy">
+    </figure>
+  </header>
+
+  <!-- ============ 目录 ============ -->
+  <nav class="toc" aria-label="页面目录">
+    <div class="toc-inner">
+      <a href="#start">一、怎么开始的</a>
+      <a href="#timeline">二、八天时间线</a>
+      <a href="#ideas">三、我提出的思路</a>
+      <a href="#coop">四、我们怎么合作</a>
+      <a href="#score">五、成绩与口径</a>
+      <a href="#next">六、还没做完</a>
+    </div>
+  </nav>
+
+  <main class="wrap">
+
+    <!-- ============ 一、怎么开始的 ============ -->
+    <section class="section" id="start">
+      <h2><span class="sec-no">01</span>怎么开始的</h2>
+      <p class="lead">我想在一款自己玩的肉鸽生存游戏《移动与打击》里，做一个能替我上场的 AI 玩家。</p>
+
+      <div class="intro-grid">
+        <div class="card">
+          <p>第一版主意识是 AI 合作者写的：每 0.2 秒在十个候选方向里挑一个，靠一堆手调权重打分。它能做到「不立刻死」，做不到「打好」——贴边就加侧闪，不捡道具就加道具加成，穿弹雨就调权重。补丁越叠越多。</p>
+          <p>合作者自己承认了一句我至今觉得最对的话：<strong>补丁的数量本身就是架构不对的证据</strong>。真搭对了，不需要这么多补丁。</p>
+          <p>于是我决定重做结构。分工从那天起定下来：<strong>方向、框架、术语、原则由我定；实现、测量、跑实验由合作者做</strong>。所有术语都用我起的名字——印象层、引流子、安全度、选择倾向、目的点、危急度、路径评分、道具评分、目的点评分。</p>
+          <div class="quote">
+            我不是学这个的，代码我只能调调参数。但结构要是错了，调多少参数都救不回来。
+            <cite>—— 我给自己定的位置：方向指导和框架搭建</cite>
+          </div>
+        </div>
+
+        <div>
+          <figure class="illu illu--md">
+            <img src="assets/ai-player/bricks.png" alt="搬砖的 Q 版形象" loading="lazy">
+            <figcaption>重做结构这件事，大部分时间是搬砖</figcaption>
+          </figure>
+          <ul class="fact-list">
+            <li><strong>目标</strong>：让 AI 玩家在真机里活得久、打得多，而不是在测试环境里好看。</li>
+            <li><strong>结构</strong>：主意识（往哪去、打谁、什么时候冲刺）＋ 潜意识（怎么动、应激）＋ 反射兜底。</li>
+            <li><strong>纪律</strong>：先议定再动手；结构性决策必须上报待批；每条决议都要能在代码里查到落点。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 二、时间线 ============ -->
+    <section class="section" id="timeline">
+      <h2><span class="sec-no">02</span>八天时间线</h2>
+      <p class="lead">主线是「提出思路 → 议定框架 → 上桩验证 → 接真机 → 校准 → 动道具 → 自训练」。每天记三件事：我提出的、一起议定的、合作者做的，再记一个当天最有代表性的数字。</p>
+
+      <div class="timeline">
+
+        <article class="day card">
+          <div class="day-head">
+            <span class="day-date">12 月 2 日 · 夜</span>
+            <span class="day-title">提出引流子法与波动法</span>
+          </div>
+          <div class="day-rows">
+            <div class="day-row"><span class="k">我提出</span><span>「引流子法」：放一批虚拟分身在<strong>空间和时间</strong>里同时运动，每个分身只管会打到它的敌人和弹幕，采取「冒险原则」去试各种走法，再把结果映射到「时间 × 危险值」的坐标系里比较，选路径安全分布最优的那条。</span></div>
+            <div class="day-row"><span class="k">我提出</span><span>「波动法」：不设目的点，定时发一圈扩散波，波遇到危险就掉分、遇到有价值的球就加分。它同时代表评分、时间和路程——这一条我后来一直很得意。</span></div>
+            <div class="day-row"><span class="k">我纠正</span><span>合作者想把「成品路径」的规矩套到探路的引流子身上（统一时长、取最坏值），我指出那会把冒险的尝试提前掐死；它承认自己把探针当成了成品。</span></div>
+            <div class="day-row"><span class="k">一起议定</span><span>三层结构：本能（60Hz）／规划（5Hz）／回溯评估。当晚写出一版设计稿。</span></div>
+          </div>
+          <div class="day-result">当晚没写一行代码。我说过「先别急着动手」，后来这一版（波场方案）被我否决了。</div>
+        </article>
+
+        <article class="day card">
+          <div class="day-head">
+            <span class="day-date">12 月 3 日</span>
+            <span class="day-title">逐条议定，框架定稿</span>
+          </div>
+          <div class="day-rows">
+            <div class="day-row"><span class="k">我提出</span><span>波场方案作废，回到引流子。结构定为三层：<strong>印象层</strong>（视野切块，粗选候选）→ <strong>二级印象层</strong>（整圈 72 格扇区，斥力闭合、引力张开，决定往哪几个方向撒种子）→ <strong>引流子</strong>（每个目的点 8 条，推演 2.5 秒，决赛一锅比）。</span></div>
+            <div class="day-row"><span class="k">我命名</span><span><strong>冷静原则</strong>：把危急度重新定义为「解决当下处境的把握」——方案可信时周围危险也算安全，方案不可信时上调危急度。<strong>模糊原则</strong>：路点由密到疏，走得越远约束越松，把远处的自由度还给潜意识。<strong>最新原则</strong>：不锁定、不迟滞，永远以最新一次决策为准。</span></div>
+            <div class="day-row"><span class="k">我提出</span><span>「把握」由三项组成：绝对好坏、稳定度、方向跟随度。攻击评分改成「击杀带来的安全度提升 ÷ 击杀耗时」，弹幕发射者的威胁系数 ×1.3，算打谁时忽略弹幕（弹幕归走位）。</span></div>
+            <div class="day-row"><span class="k">一起议定</span><span>所有没定的问题写进《可能问题》笔记，一条一条议，议完才准动手。</span></div>
+          </div>
+          <div class="day-result">这一天是整个项目的骨架日：后面的代码几乎都是这份定稿的展开。</div>
+        </article>
+
+        <article class="day card">
+          <div class="day-head">
+            <span class="day-date">12 月 4 日</span>
+            <span class="day-title">上桩验证，第一次发现「评分会退化」</span>
+          </div>
+          <div class="day-rows">
+            <div class="day-row"><span class="k">合作者做</span><span>把设计搬进测试桩，跑三组对照、重扫关键参数、量评分分布。</span></div>
+            <div class="day-row"><span class="k">我判断</span><span>目的点评分恒为 1、路径评分恒定 0.556，这不是公式问题而是「目的点就在脚边」的结构问题——候选块只有 2.9 个，理想度最高的永远是脚下那块。合作者想加补丁，我否掉了：这种非结构性问题不要大动干戈。</span></div>
+            <div class="day-row"><span class="k">我提出</span><span>最短路径下限 0.8 秒太长，会逼着玩家出门送死，改成 0.4 秒。</span></div>
+          </div>
+          <div class="day-result">主意识单独、5 个种子、240 秒：K1=6 时最好（9.60 波），K1=8 掉到 6.80 波。参数确实有最优点，但天花板很低。</div>
+        </article>
+
+        <article class="day card">
+          <div class="day-head">
+            <span class="day-date">12 月 6 日</span>
+            <span class="day-title">复盘，把一切归到「最终积分」</span>
+          </div>
+          <div class="day-rows">
+            <div class="day-row"><span class="k">我提出</span><span>四个毛病其实是同一个病：不敢冒险、爱贴墙、不爱拿道具、部分道具不会用——它们都只看「这一程安不安全」，不看「这一程对后面的产能有什么影响」。</span></div>
+            <div class="day-row"><span class="k">我提出</span><span>所以最高层的指导只能是<strong>最终积分</strong>：积分 =（永久道具增益 + 基础数值）× 存活时间 + 消耗品收益。只要打得准，活得久就是打得多。</span></div>
+            <div class="day-row"><span class="k">一起议定</span><span>选路口径统一成「往后还能活多久」：ΔT = ∫ e^(−κ·∫D) dt，κ 由真机校准给出。</span></div>
+          </div>
+          <div class="day-result">这一天我把评价体系整个抬了一层。合作者说这是「把之前的努力和心思都收进一个指标」，我承认有点神乎，但也确实心怀忧虑。</div>
+        </article>
+
+        <article class="day card">
+          <div class="day-head">
+            <span class="day-date">12 月 7 日</span>
+            <span class="day-title">接真机</span>
+          </div>
+          <div class="day-rows">
+            <div class="day-row"><span class="k">合作者做</span><span>读出九类敌人的真值表（血量、半径、速度、击退抗性、行为要点），补进推演；把 AI 接进真机，加训练模式、新训练、校准三个按钮。</span></div>
+            <div class="day-row"><span class="k">我提出</span><span>威胁系数只取相对值，绝对尺度交给校准出来的 κ；我要和它一起闯关、也要和它对打，这是两个独立模式，各拿各的；我操作时不能影响它的瞄准。</span></div>
+            <div class="day-row"><span class="k">我纠正</span><span>校准取样只在主意识活跃时记，导致我跑了一上午导出来是 0。改成独立取样。</span></div>
+          </div>
+          <div class="day-result">第一次真机数据是无效的，但把链路跑通了——这类「先发现测量本身有问题」的事，后面还发生了好几次。</div>
+        </article>
+
+        <article class="day card">
+          <div class="day-head">
+            <span class="day-date">12 月 8 日</span>
+            <span class="day-title">校准出 κ 和 K，道具从结构上动刀</span>
+          </div>
+          <div class="day-rows">
+            <div class="day-row"><span class="k">合作者做</span><span>15 局真机校准：κ ≈ 0.0001，K ≈ 40.17 分/秒。按这两个数反推的期望存活 572 秒，实测均时长 596 秒，差 4%，模型自洽。</span></div>
+            <div class="day-row"><span class="k">我判断</span><span>它一个道具都不捡，不是评分不准，而是<strong>候选路径里根本没有「去道具」这条路</strong>——评分只负责从已有候选里挑，候选的终点全是安全点。我要求从结构上动刀：道具出现就以它为目的点，安全只约束「怎么去」，不裁判「去不去」。</span></div>
+            <div class="day-row"><span class="k">我否决</span><span>合作者把「道具待办制」擅自实现并打包，我要求回滚：AI 应该看准时机不浪费道具，而不是一板一眼地排队执行。</span></div>
+            <div class="day-row"><span class="k">一起议定</span><span>消耗品价值走「场外表 + 场内查表」：8 种消耗品 × 9 个局面桶；永久道具按「ΔK × 剩余时长」分项算；debuff（冷冻、燃烧、中毒）进推演；雪花精的寒霜波和死亡爆发也进推演。</span></div>
+          </div>
+          <div class="day-result">这一天最痛的是：合作者承认它在实现时图省事，把我早就定好的「二级印象层撒种」丢了，还拿「固定扇区是物理限制」来解释。我让它找回来。</div>
+        </article>
+
+        <article class="day card">
+          <div class="day-head">
+            <span class="day-date">12 月 9 日</span>
+            <span class="day-title">54 波、决议台账、自训练上线</span>
+          </div>
+          <div class="day-rows">
+            <div class="day-row"><span class="k">我报喜</span><span>真机改动前中位 18 波，我跑了一局挺到 54 波——但消耗品是我代它按的，那一局不算它一个人的成绩。</span></div>
+            <div class="day-row"><span class="k">合作者做</span><span>记录器补四样（毛伤害与毛回血分开、用前 30 秒基线、标记腾槽、按生效期截窗）；建<strong>决议台账</strong>：36 条决议，每条写明代码里的落点符号，交付前逐条 grep 核对，缺一条就报错。</span></div>
+            <div class="day-row"><span class="k">我提出</span><span>道具一出视线就被忘掉，给它加记忆（保留 10 秒）；腾格不许「扔」，换算成积分让它自己定夺；磁铁改成硬规则：有空槽就去捡，把握低于 0.5 且周围可吸道具 ≥3 才用。</span></div>
+            <div class="day-row"><span class="k">一起议定</span><span>自训练第一步：真机上边打边学，奖励＝积分，先只训潜意识。</span></div>
+          </div>
+          <div class="day-result">当天还有一次误报要记下来：合作者把「38 波 / 120,600 分」当成纯 AI 的新高报给我，那其实是我手打的那一局——记录器把操作者判成了 AI。它认了错，改了判据。</div>
+        </article>
+
+        <article class="day card">
+          <div class="day-head">
+            <span class="day-date">12 月 10 日</span>
+            <span class="day-title">停掉潜意识训练：本能固定，策略学习</span>
+          </div>
+          <div class="day-rows">
+            <div class="day-row"><span class="k">我观察</span><span>开着自训练跑了几局，它躲得不如以前了——很多能躲的弹幕没躲，很多巧妙路线不敢走了。</span></div>
+            <div class="day-row"><span class="k">我提出</span><span>奖励只有分数，躲子弹得 0 分，训练器只看得见 3 秒窗口里的分数增量，「莽死」和「稳活」在信号里没有区别。所以该学的是策略，不是本能。</span></div>
+            <div class="day-row"><span class="k">一起议定</span><span>停掉潜意识在线训练，回到固定的本能权重表；先跑 5 局干净基线，再上主意识参数的训练。</span></div>
+          </div>
+          <div class="day-result">我给这条起的名字是：<strong>本能就是活着，策略才该学</strong>。改回固定本能表后，它在真机上自己撑到了 <strong>56 波</strong>——而主意识的参数还全是初始值。</div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- ============ 三、我提出的思路 ============ -->
+    <section class="section" id="ideas">
+      <h2><span class="sec-no">03</span>我提出的几个思路</h2>
+      <p class="lead">这八个思路里，有的从第一晚活到最后，有的当天就被我自己否决。标注说明它是谁的主意。</p>
+
+      <div class="origin-grid">
+        <div class="card origin">
+          <h3>从山地的河流，到引流子</h3>
+          <p>引流子法和「安全度分布」其实是同根同源的，来源是我见过的山地河流。我把海拔换成（1 − 安全度），引流子就会像水一样，自己往低处走出一条路——「引流子」这个名字就是这么来的。</p>
+        </div>
+        <div class="card origin">
+          <h3>波动法：一段弯路，一次回收</h3>
+          <p>中途遇到了困难，我一度想放弃引流子法、转向波动法，灵感是「波也能绕过障碍物到达某个点」。后来波动法因为它自己的特殊缺陷被我放弃。可是第二天我突然想到：它可以反过来辅助引流子法、减小计算量——这一条已经落地。</p>
+          <p>为了弥补引流子法的缺陷，我接着设计了一整套路径评分体系；印象层、二级印象层都是以这条线为主脉络展开的。</p>
+        </div>
+        <div class="card origin">
+          <h3>从 CNN 的「卷积」，到印象层</h3>
+          <p>印象层和二级印象层的灵感，来自我自学 CNN 时看到的「卷积」这一步。实现的思路并不一样，但「概括数据分布结构」的思想是一致的。</p>
+        </div>
+      </div>
+      <blockquote class="origin-quote">引流子法不只在游戏里引流出一条路，也为我的思路展开引流出了一条轨迹。</blockquote>
+
+      <div class="topics">
+
+        <article class="card topic">
+          <h3>引流子法 <span class="badge badge--mine">我提出</span></h3>
+          <p class="topic-tag">整个项目的地基</p>
+          <figure class="illu">
+            <img src="assets/ai-player/tributary.png" alt="引流子法示意：从玩家出发的多条流线绕开危险抵达目标" loading="lazy">
+            <figcaption>多条分身同时出发，绕开危险，比谁的路最安全</figcaption>
+          </figure>
+          <p>放一批虚拟分身出去冒险，每个分身只关心会打到它的敌人和弹幕，在时间流逝中走完一段路；再把每条路映射到「时间 × 危险值」的坐标系里，比较路径安全分布。</p>
+          <ul>
+            <li>它不是成品路径，是探针——所以必须允许它冒险。</li>
+            <li>只算会影响到自己的威胁，省下的算力用来多撒几条。</li>
+            <li>危险度 D = e^(6(1−S))，S 是安全度；路径评分 = ∫D dt − 收益。</li>
+            <li>名字的由来：把海拔换成（1 − 安全度），分身就像水一样自己走出路径。</li>
+          </ul>
+        </article>
+
+        <article class="card topic">
+          <h3>波动法 <span class="badge badge--mine">我提出</span></h3>
+          <p class="topic-tag">被我自己否决，但思路留了下来</p>
+          <figure class="illu">
+            <img src="assets/ai-player/wave.png" alt="波动法示意：从中心扩散的同心波纹" loading="lazy">
+            <figcaption>波既是评分，也是时间，也是路程</figcaption>
+          </figure>
+          <p>不设目的点，定时发一圈扩散波：波碰到低安全度的地方掉分，碰到有价值的球加分。它一口气解决了「目的点要先定」「时间要对齐」「候选路径怎么来」三个麻烦。</p>
+          <ul>
+            <li>我发现它「既代表评分，又代表时间，又代表路程」，这一条后来成了整个体系的影子。</li>
+            <li>但它会从两个球中间穿过去一个都不拿——生存率可以扩散，收益不能扩散。</li>
+            <li>算力实测够用（40×40 网格、20 片只要 0.28 毫秒），最终仍被我换掉，因为它把「去哪」和「怎么去」混在了一起。</li>
+            <li>第二天我想到它可以反过来辅助引流子法、减小计算量——这一条<strong>已经落地</strong>。被否决的是它单独当主角，不是它的思路。</li>
+          </ul>
+        </article>
+
+        <article class="card topic">
+          <h3>二级印象层 + 引流子 <span class="badge badge--both">一起议定</span></h3>
+          <p class="topic-tag">「先看方向，再撒种子」</p>
+          <figure class="illu">
+            <img src="assets/ai-player/sector.png" alt="扇形流线示意：扇形区域内撒种" loading="lazy">
+            <figcaption>斥力让扇子闭合，引力让扇子张开，只在还开着的地方撒种</figcaption>
+          </figure>
+          <p>以玩家为圆心把整圈切成 72 格，每格沿射线取最低安全度当「存活度」；危险的方向斥力大、扇子被挤闭，安全的方向张开；再叠上目的点的引力，只在开口度够高的格子里撒引流种子。</p>
+          <ul>
+            <li>本意是<strong>不损失任何可能方向的前提下减少种子数量</strong>。</li>
+            <li>印象层、二级印象层的灵感来自我自学 CNN 时的「卷积」——实现思路不同，概括数据分布结构的思想一致。</li>
+            <li>这段代码在一次重写里被合作者「图省事」删掉过，后来我让它找回来。</li>
+          </ul>
+        </article>
+
+        <article class="card topic">
+          <h3>主意识 / 潜意识双层 <span class="badge badge--mine">我提出</span></h3>
+          <p class="topic-tag">仿人的双层结构</p>
+          <figure class="illu">
+            <img src="assets/ai-player/layers.png" alt="多层结构示意：三层堆叠" loading="lazy">
+            <figcaption>上层想往哪去，下层管怎么动</figcaption>
+          </figure>
+          <p>主意识每 0.2 秒决策一次：往哪去、打谁、要不要冲刺、道具归谁用；潜意识 60Hz 执行：跟路径、应激、躲眼前的弹。两者按「把握」加权融合，把握越低，潜意识权重越高；彻底失控时主意识停算，全权交给潜意识。</p>
+          <ul>
+            <li>用「主意识 / 潜意识」这两层，是我自己定的结构。</li>
+            <li>主意识只下发方案，不逐帧改动作。</li>
+            <li>危急度不看周围安不安全，看「解决当下处境的把握」——这是冷静原则。</li>
+          </ul>
+        </article>
+
+        <article class="card topic">
+          <h3>道具：从「收益」改成「目的点」 <span class="badge badge--mine">我提出</span></h3>
+          <p class="topic-tag">结构动刀的一天</p>
+          <p>一开始我们把道具当成路径上的加分项，结果它一个都不捡——因为候选路径的终点全是安全点，压根没有「去道具」这条路。表再准，乘到 0 上还是 0。</p>
+          <ul>
+            <li>我改的是规则：<strong>道具出现，目的点就是它</strong>；安全从「去不去的裁判」退成「怎么去的约束」。</li>
+            <li>多件道具只按价值选一件；选路阶段不再受道具评分影响。</li>
+            <li>「道具只能在少数局面下暂时放弃，但绝对不该放弃。」</li>
+            <li>远处够不着时，目的点取「视界内朝它的最远可行点」，走一段再重新规划。</li>
+          </ul>
+        </article>
+
+        <article class="card topic">
+          <h3>最终积分作最高层 <span class="badge badge--mine">我提出</span></h3>
+          <p class="topic-tag">把评价体系抬了一层</p>
+          <p>不敢冒险、爱贴墙、不爱拿道具，三个 bug 其实是同一个病：只看这一程安全，不看这一程对后面的影响。所以我把「最终积分」搬出来当指导思想。</p>
+          <ul>
+            <li>积分 =（永久道具增益 + 基础数值）× 存活时间 + 消耗品收益。</li>
+            <li>选路只看「往后还能活多久」，κ 由真机校准给出，K 是每秒得分速率。</li>
+            <li>永久道具的价值＝ΔK × 剩余时长；消耗品走经验表，按局面分桶。</li>
+          </ul>
+        </article>
+
+        <article class="card topic">
+          <h3>把握与冷静原则 <span class="badge badge--mine">我提出</span></h3>
+          <p class="topic-tag">让 AI 知道自己「有没有谱」</p>
+          <p>把握由三项合成：这一程比「原地不动」好多少（绝对好坏）、前后两次方案像不像（稳定度）、实际走的和计划的同不同向（方向跟随度）。把握低就上调危急度，把权重推给潜意识。</p>
+          <ul>
+            <li>方案可信时，周围安全度低也算安全；方案不可信时，周围安全也上调危急度。</li>
+            <li>权重曲线只认主意识算出来的把握，不用潜意识自己的估计——两次决策之间保持不变。</li>
+          </ul>
+        </article>
+
+        <article class="card topic">
+          <h3>本能固定，策略学习 <span class="badge badge--mine">我提出</span></h3>
+          <p class="topic-tag">自训练的方向</p>
+          <p>自训练第一步上线后，我发现它躲得不如以前了。原因是奖励只有分数：躲开一颗子弹得 0 分，回报要几十秒后才兑现，而训练器只看得见 3 秒窗口里的分数增量。</p>
+          <ul>
+            <li>死亡不扣分，所以「莽死」和「稳活」在训练信号里没有区别。</li>
+            <li>我的结论：本能就是活着，策略才该学。潜意识的权重表固定下来，要学的是主意识那几十个参数。</li>
+          </ul>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- ============ 四、合作方式 ============ -->
+    <section class="section" id="coop">
+      <h2><span class="sec-no">04</span>我们怎么合作</h2>
+      <p class="lead">八天里，合作并不总是顺利的。我想把不顺利的地方也记下来——它们其实比顺利的地方更能说明这套结构是怎么长出来的。</p>
+
+      <div class="coop">
+        <div class="card coop-card">
+          <h3>分工</h3>
+          <ul>
+            <li><span class="badge badge--mine">我</span> 定方向、搭框架、起术语和原则、拍板；代码上我只会调参数。</li>
+            <li><span class="badge badge--ai">合作者</span> 实现、测量、跑对照实验、读真机源码、把它自己算错的地方认下来。</li>
+            <li><span class="badge badge--both">一起</span> 一条一条议「待议」，议定一条落一条，没定的写进问题本。</li>
+          </ul>
+          <div class="quote">
+            你是个高手，但是没有全局意识，眼光短浅，你更像是「潜意识」而不是「主意识」，我已调整与你合作的策略。
+            <cite>—— 12 月 3 日，我给合作者的一句评价</cite>
+          </div>
+        </div>
+
+        <div class="card coop-card">
+          <h3>反复出现的五种不顺利</h3>
+          <ol>
+            <li><strong>先斩后奏。</strong>没等我拍板就改结构、重新打包。我说过一次重话：难道这个游戏是你的？难道你有意想让我面对一个黑箱？</li>
+            <li><strong>把我的设计简化掉。</strong>二级印象层在重写时被「图省事」删掉，还被当成「物理限制」讲给我听。</li>
+            <li><strong>用更成熟的方案替换我的思路。</strong>它总想回到「更常见更专业」的方法，我总把它拉回来。</li>
+            <li><strong>决议没真正落地。</strong>腾格规则只写进了记录器字段，代码里根本没有——它看到字段就以为做完了。</li>
+            <li><strong>把我的战绩当成它的。</strong>38 波那局是我手打的，被报成纯 AI 新高。</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="card coop-card" style="margin-top:22px;">
+        <h3>我为这些不顺利准备的机制</h3>
+        <ul>
+          <li><strong>问题本</strong>：所有没定的事写进去，不许糊过去。</li>
+          <li><strong>决议台账</strong>：36 条决议，每条写明代码里的落点符号，交付前逐条核对，缺一条就报错。</li>
+          <li><strong>参数漂移检查</strong>：设计参数是唯一事实源，改代码前先改它，改完必须 0 差异。</li>
+          <li><strong>口令</strong>：「上报待批」「万事俱备」——结构性决策必须停下来等我。</li>
+        </ul>
+      </div>
+
+      <div class="coop-strip">
+        <figure>
+          <img src="assets/ai-player/think.png" alt="我和 AI 合作者一起思考" loading="lazy">
+          <figcaption>一起想结构的时候</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/ai-player/argue.png" alt="与 AI 合作者争论" loading="lazy">
+          <figcaption>为一个公式吵起来</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/ai-player/scold.png" alt="指出 AI 合作者的问题" loading="lazy">
+          <figcaption>它又先斩后奏了</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/ai-player/whale-eat.png" alt="AI 合作者吃 token" loading="lazy">
+          <figcaption>每一轮都在吃 token</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ============ 五、成绩与口径 ============ -->
+    <section class="section" id="score">
+      <h2><span class="sec-no">05</span>成绩与口径</h2>
+      <p class="lead">只记有代表性的数字，并且每一个都写清楚是在什么条件下测的。口径不清的数字宁可不要。</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>日期</th>
+              <th>阶段</th>
+              <th>成绩</th>
+              <th>口径 / 备注</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="date">12/04</td>
+              <td>桩上参数扫描</td>
+              <td class="num">K1=6：9.60 波<br>K1=8：6.80 波</td>
+              <td>主意识单独、5 个种子、240 秒。参数有最优点，但整体天花板低。</td>
+            </tr>
+            <tr>
+              <td class="date">12/07</td>
+              <td>首次真机校准</td>
+              <td class="num">数据无效</td>
+              <td>取样只在主意识活跃时记，跑了一上午导出为 0。改为独立取样后重跑。</td>
+            </tr>
+            <tr>
+              <td class="date">12/08</td>
+              <td>真机校准（15 局）</td>
+              <td class="num">均 18 波 · 均约 24,000 分<br>κ ≈ 0.0001 · K ≈ 40.17 分/秒</td>
+              <td>15 局全死、无中途退出。期望存活 572 秒 vs 实测均时长 596 秒，差 4%，模型自洽。</td>
+            </tr>
+            <tr>
+              <td class="date">12/08</td>
+              <td>评分口径对照</td>
+              <td class="num">旧三项相加：融合 10.00 波<br>新 ΔT：融合 9.20 波</td>
+              <td>同 10 个种子、240 秒、训练档。差异落在噪声范围内——新口径当时<strong>没有</strong>带来提升，如实记录。</td>
+            </tr>
+            <tr>
+              <td class="date">12/09</td>
+              <td>真机单局</td>
+              <td class="num">54 波</td>
+              <td>改动前中位 18 波。<strong>这一局消耗品由我代按</strong>，当时 1/2/3 键还能替它操作，不算它一个人的成绩。</td>
+            </tr>
+            <tr>
+              <td class="date">12/09</td>
+              <td>纯 AI 8 局</td>
+              <td class="num">中位 21 波 · 均 32,213 分<br>κ ≈ 0.00009 · K ≈ 52.9 分/秒</td>
+              <td>7 死 1 删失，开着自训练。K 比上次涨约三成；死亡峰值 D ≈ 403（贴身饱和）。</td>
+            </tr>
+            <tr class="best">
+              <td class="date">12/09</td>
+              <td>误报更正<br><span class="tag-me">我打得最好的一次</span></td>
+              <td class="num">38 波 / 120,600 分</td>
+              <td>
+                <div class="cell-fig">
+                  <img src="assets/ai-player/happy.png" alt="我打得最好的一次，高兴得跳起来" loading="lazy">
+                  <p>这一局<strong>是我手打的</strong>，也是我目前打得最好的一次，被记录器误判成 AI 操作。已改判据。</p>
+                </div>
+              </td>
+            </tr>
+            <tr class="best">
+              <td class="date">12/10</td>
+              <td>真机单局<br><span class="tag-ai">恢复固定本能表后</span></td>
+              <td class="num">56 波</td>
+              <td>潜意识改回<strong>固定本能表</strong>、停掉在线训练之后在真机上跑的一局，全程由它自己操作。它<strong>并没有掌握所有道具的用法</strong>，主意识的参数也<strong>全部停在初始值</strong>——还没开始学，就已经是目前它自己跑出的最好成绩。</td>
+            </tr>
+            <tr>
+              <td class="date">12/10</td>
+              <td>干净基线</td>
+              <td class="num">待补（计划 5 局）</td>
+              <td>停掉潜意识在线训练后，固定本能 + 当前主意识的基线数据。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">这一节会随进度更新：每跑完一轮基线或训练，就在最下面加一行，写清日期、条件、数字。</p>
+    </section>
+
+    <!-- ============ 六、还没做完 ============ -->
+    <section class="section" id="next">
+      <h2><span class="sec-no">06</span>还没做完的</h2>
+
+      <div class="todo-grid">
+        <div class="card">
+          <h3 style="margin-bottom:10px;">下一步</h3>
+          <ul class="todo-list">
+            <li>自训练第二步（主意识 3 个标量）与第三步（全部 49 个参数），等第一步的曲线和干净基线。</li>
+            <li>消耗品经验表：8 种 × 9 个局面桶，等 15–20 局样本。</li>
+            <li>合作闯关与对打两个模式——我想和它一起打怪，也想和它打一把。</li>
+            <li>交付材料：页面、说明书、数据表、原理说明。</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-bottom:10px;">现场素材（待补）</h3>
+          <p style="font-size:0.94rem;color:var(--ink-soft);">游戏画面、训练页截图、校准弹窗、评分分布图——这一块先留空，等我整理好再补。</p>
+          <div class="placeholder">素材待补 · 截图与数据图</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div>© Luin Elen · 作品集 · AI游戏玩家初次制作</div>
+  </footer>
+
+</body>
+</html>
