@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>征戮 · 双意识体（训练）</title>
+<link rel="stylesheet" href="style.css?v=30">
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<button id="btnNewTrain" style="position:fixed;left:12px;top:124px;z-index:100002;padding:8px 12px;border-radius:8px;border:1px solid #7aa8ff;background:rgba(20,40,80,.85);color:#bcd6ff;font:14px Microsoft YaHei,sans-serif;cursor:pointer">新训练</button>
+<button id="btnCal" style="position:fixed;left:12px;top:164px;z-index:100002;padding:8px 12px;border-radius:8px;border:1px solid #f0b35a;background:rgba(70,45,10,.85);color:#ffd7a0;font:14px Microsoft YaHei,sans-serif;cursor:pointer">校准</button>
+<button id="btnCalClear" style="position:fixed;left:12px;top:244px;z-index:100002;padding:8px 12px;border-radius:8px;border:1px solid #b06a6a;background:rgba(50,20,20,.85);color:#ffb0b0;font:14px Microsoft YaHei,sans-serif;cursor:pointer">清空校准</button>
+<button id="btnTrain" style="position:fixed;left:12px;top:324px;z-index:100002;padding:8px 12px;border-radius:8px;border:1px solid #6b7280;background:rgba(35,35,40,.85);color:#9ca3af;font:14px Microsoft YaHei,sans-serif;cursor:pointer">自训练（已停用）</button>
+<script>
+  document.getElementById('btnNewTrain').onclick = function () {
+    if (!window.AI || !window.AI.setMode) { alert('AI 还没加载完（看控制台 ai-player.js 的报错）'); return; }
+    var m = window.AI.setMode('tri');
+    if (window.AI.attach) window.AI.attach();
+    if (window.ZR && window.ZR.train) window.ZR.train(true);
+    this.textContent = '新训练：' + m;
+    this.style.borderColor = '#4ade80';
+    this.style.color = '#bbf7d0';
+  };
+  document.getElementById('btnTrain').onclick = function () {
+    alert('潜意识在线训练已停用（12/10 决定）：\n本能固定用 weights.json，不再随对局更新；\n下一步学习的是主意识（K1/K2/κ 的 ES），还没接入。');
+  };
+  document.getElementById('btnCalClear').onclick = function () {
+    if (!confirm('清空全部校准局数据？')) return;
+    if (window.AI && window.AI.calClear) window.AI.calClear();
+    alert('已清空');
+  };
+  document.getElementById('btnCal').onclick = function () {
+    if (!window.AI || !window.AI.cal) { alert('AI 里没有校准接口'); return; }
+    var r = window.AI.cal();
+    var txt = '局数 ' + r.runs + '（死 ' + r.deaths + '，中途退出 ' + r.censored + '）\n' +
+      '累计暴露 S = ' + r.totalExposure + '\n' +
+      'κ = ' + r.kappa + ' /秒（D=1 时每秒死亡率）\n' +
+      'K = ' + r.K_perSec + ' 分/秒\n' +
+      '掉血速度 r = ' + r.hpRate + ' 血/秒（共掉 ' + r.totalDamage + '）\n' +
+      '均分 ' + r.meanScore + '，均时长 ' + r.meanDur + 's，中位波次 ' + r.medianWave + '\n' +
+      '死前2秒：D 峰值中位 ' + r.deathPeakD + '，c 峰值中位 ' + r.deathPeakC;
+    try { navigator.clipboard.writeText(JSON.stringify(r)); } catch (e) {}
+    alert(txt + '\n\n（完整数据已复制到剪贴板，直接粘给我）');
+  };
+</script>
+<script src="game.js?v=58"></script>
+<script src="ai-player.js?v=76"></script>
+</body>
+</html>
