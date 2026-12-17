@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>移动与打击 · AI 玩家演示</title>
+<link rel="icon" href="data:,">
+<style>
+
+    html, body {
+      margin: 0; padding: 0;
+      width: 100%; height: 100%;
+      background: #000000;
+      overflow: hidden;
+      /* 文本选择 / 拖拽 / 长按选中：浏览器级兜底（JS 层另见 CONFIG.guard） */
+      user-select: none;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      -webkit-touch-callout: none;   /* iOS 长按弹出菜单 */
+      -webkit-tap-highlight-color: transparent; /* 移动端点击高亮 */
+      cursor: crosshair;
+      overscroll-behavior: none;     /* 阻止滚轮/触控"橡皮筋"与页面回弹 */
+      touch-action: none;            /* 阻止双指缩放 / 双击缩放等手势 */
+    }
+    canvas {
+      display: block;
+      -webkit-user-drag: none;
+    }
+  
+/* game.js 自己会在左侧注入「训练模式」「自检」两个按钮；右上角是游戏自带的得分 / 击杀数 HUD。
+   演示控件放顶部正中，两边都不挡。 */
+.demo-ui { position: fixed; left: 50%; transform: translateX(-50%); z-index: 100002; font: 14px Microsoft YaHei, sans-serif; text-align: center; }
+.demo-ui a, .demo-ui button {
+  display: inline-block; padding: 8px 12px; border-radius: 8px; text-decoration: none; cursor: pointer;
+  border: 1px solid #6b7280; background: rgba(20, 20, 25, .85); color: #d1d5db;
+}
+.demo-ui button { border-color: #7aa8ff; background: rgba(20, 40, 80, .85); color: #bcd6ff; }
+.demo-ui .hint { margin-top: 8px; max-width: 260px; font-size: 12px; line-height: 1.6; color: #9ca3af; text-align: center; pointer-events: none; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div class="demo-ui" style="top:12px">
+  <a href="ai-player.html">← 返回作品集</a>
+</div>
+
+<div class="demo-ui" style="top:56px">
+  <button id="btnNewTrain">新训练</button>
+  <div class="hint">点「新训练」开局，AI 自动接管。<br>F8 暂停 / 继续 AI。</div>
+</div>
+
+<script>
+  /* 页面一开就切到引流子主意识并挂载 AI；开局由访客点「新训练」触发 */
+  (function () {
+    var tries = 0;
+    function boot() {
+      if (window.AI && window.AI.setMode && window.AI.attach) {
+        window.AI.setMode('tri');
+        window.AI.attach();
+        return;
+      }
+      if (++tries < 40) setTimeout(boot, 150);
+    }
+    boot();
+  })();
+
+  document.getElementById('btnNewTrain').onclick = function () {
+    if (!window.AI || !window.AI.setMode) { alert('AI 还没加载完，请稍等一秒再点'); return; }
+    var m = window.AI.setMode('tri');
+    if (window.AI.attach) window.AI.attach();
+    if (window.ZR && window.ZR.train) window.ZR.train(true);
+    /* ZR.train 里的自动开局依赖 isPlaying（不在全局作用域），所以这里显式开局 */
+    if (window.ZR && window.ZR.start) window.ZR.start();
+    this.textContent = '新训练：' + m;
+    this.style.borderColor = '#4ade80';
+    this.style.color = '#bbf7d0';
+  };
+
+  /* 公开演示版：隐藏 game.js 自己注入的调试按钮（训练模式 / 自检 / 导出道具样本 / 清空道具样本）。
+     想恢复就把 HIDE_DEBUG 改成 false 重新跑一次构建。 */
+  var HIDE_DEBUG = true;
+  var DEBUG_TEXT = ['训练模式', '自检', '导出道具样本', '清空道具样本'];
+  function hideDebug() {
+    if (!HIDE_DEBUG) return;
+    var bs = document.getElementsByTagName('button');
+    for (var i = 0; i < bs.length; i++) {
+      var t = (bs[i].textContent || '').trim();
+      if (bs[i].id !== 'btnNewTrain' && DEBUG_TEXT.some(function (k) { return t.indexOf(k) === 0; })) {
+        bs[i].style.display = 'none';
+      }
+    }
+  }
+  setTimeout(hideDebug, 1200);
+</script>
+<script>
+  /* 演示版固定用粒子枪（必须在 game.js 之前执行）。
+     为什么非要粒子枪：AI 的攻击评分（击杀时间 t_kill、击退、提前量瞄准）全部按粒子枪标定；
+     而 game.js 22847 行组快照 stats 时写死取 C.weapons.particle，
+     也就是说不管玩家拿什么武器，AI 看到的 fireCD=0.125 / dmg=6 / bulletSpeed=900 都是粒子枪的数。
+     拿能量剑（间隔 0.4、单次 18、近战无弹道）时，AI 的攻击侧会整套算错。
+     为什么不能直接写装备存档：equipSyncUnlocks() 会按成就条件重算解锁并把未解锁的武器移出装备栏，
+     所以必须先让「完成 1 个成就」成立（粒子枪的解锁条件），再把粒子枪放进装备栏第 1 位。
+     这里只在访客还没有任何存档时预置，已有存档一律不动。 */
+  (function () {
+    try {
+      var EK = 'zhenglu_equipment', AK = 'zhenglu_achievements';
+      if (localStorage.getItem(EK) || localStorage.getItem(AK)) return;
+      /* firstKill = 「初来乍到：杀死第一只怪物」，AI 开局几秒内本来也会自己拿到 */
+      localStorage.setItem(AK, JSON.stringify({ done: { firstKill: Date.now() } }));
+      localStorage.setItem(EK, JSON.stringify({
+        unlocked: { blade: true, particle: true },
+        weapons: ['particle']
+      }));
+      /* 顺手关掉「每日签到 +100」弹层：它盖在画面正中，AI 在后面照跑，访客第一眼看到的是弹窗。
+         做法是让 lastSignIn 等于今天（wallet.lastSignIn === todayKey() 就跳过）。
+         想保留弹窗就把 SIGNIN_OFF 改成 false 重新构建。 */
+      var SIGNIN_OFF = true;
+      if (SIGNIN_OFF && !localStorage.getItem('zhenglu_wallet')) {
+        var d = new Date();
+        var today = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        localStorage.setItem('zhenglu_wallet', JSON.stringify({ gold: 0, crystal: { white: 0, blue: 0, purple: 0, red: 0 }, lastSignIn: today }));
+      }
+    } catch (e) { /* 隐私模式下写不进去就退回默认能量剑，不影响页面 */ }
+  })();
+</script>
+<script src="game-assets.js"></script>
+<script src="game.js"></script>
+<script src="ai-player.js"></script>
+</body>
+</html>
